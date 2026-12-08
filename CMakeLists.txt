@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.16)
 project(visualization)
 
 
@@ -13,6 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # 依赖项
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(ament_index_cpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(OpenCV REQUIRED)
@@ -28,6 +29,7 @@ target_link_libraries(websocket_cpp_node
 )
 
 ament_target_dependencies(websocket_cpp_node
+  ament_index_cpp
   rclcpp
   std_srvs
   sensor_msgs
@@ -35,6 +37,9 @@ ament_target_dependencies(websocket_cpp_node
 
 # 安装节点
 install(TARGETS websocket_cpp_node
+  DESTINATION lib/${PROJECT_NAME})
+
+install(PROGRAMS scripts/g1_robot_model.py
   DESTINATION lib/${PROJECT_NAME})
 
 # 安装资源文件

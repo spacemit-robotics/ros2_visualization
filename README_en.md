@@ -22,6 +22,7 @@ Currently supported:
   - `display_navigation.launch.py`
   - `display_slam.launch.py`
   - `display_rgbd.launch.py`
+  - `display_g1_rgbd_2d.launch.py` (G1 RGB-D map, clouds, and robot meshes)
   - `display_rtab_3dlidar.launch.py`
 - Launching the `websocket_cpp_node`
 - Subscribing to ROS 2 compressed image topics and forwarding image data to web clients through WebSocket
@@ -232,3 +233,23 @@ Before submitting code, it is recommended to:
 ## License
 
 The source file headers of this component declare Apache-2.0. The final license terms are subject to the `LICENSE` file in this directory.
+
+## G1 RGB-D 2D visualization
+
+After building and sourcing the installation, run:
+
+```bash
+ros2 launch visualization display_g1_rgbd_2d.launch.py
+```
+
+This starts RViz and the G1 mesh publisher. Start the camera/SLAM stack separately
+to provide the map, point clouds, RGB image, and existing body TF. A desktop with
+OpenGL is required. The model reads URDF, meshes, and stand joint configuration
+from the SDK source tree. Set `sdk_root:=/path/to/spacemit_robot` if automatic
+lookup via `SDK_ROOT`, common home directories, or the current directory fails.
+
+Use `show_robot:=false` to run without SDK model resources, `use_sim_time:=true`
+for simulation or bag playback with `/clock`, and `rviz_config:=/path/to/file.rviz`
+to override the view. `joint_states_topic` defaults to the relative `joint_states`
+topic. With `use_namespace:=true namespace:=g1`, the model, RViz, display topics,
+and TF subscriptions use `/g1`; upstream publishers must use the same namespace.
