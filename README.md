@@ -22,6 +22,7 @@
   - `display_navigation.launch.py`
   - `display_slam.launch.py`
   - `display_rgbd.launch.py`
+  - `display_g1_rgbd_2d.launch.py`（G1 RGB-D 地图、点云与机器人模型）
   - `display_rtab_3dlidar.launch.py`
 - 启动 `websocket_cpp_node` 节点
 - 从 ROS 2 压缩图像话题订阅图像数据并通过 WebSocket 推送到网页端
@@ -172,6 +173,35 @@ ros2 launch visualization display_slam.launch.py
 ros2 launch visualization display_rgbd.launch.py
 ros2 launch visualization display_rtab_3dlidar.launch.py
 ```
+
+#### 3. 启动 G1 RGB-D 2D 可视化
+
+编译并加载本包的安装环境后执行（桌面环境需要可用的显示和 OpenGL）：
+
+```bash
+ros2 launch visualization display_g1_rgbd_2d.launch.py
+```
+
+本入口启动 RViz 和 G1 网格模型发布节点，不启动相机、SLAM 或机器人控制。
+请先启动对应的数据链路，提供 `/map`、`/cloud_map`、`/camera/color/image_raw`
+及 `map` 到机器人本体的 TF；模型依赖已有的 `pelvis`、`waist_yaw_link`、
+`waist_roll_link`、`torso_link` TF。机器人关节未发布时使用 SDK 站立姿态。
+
+模型节点读取 SDK 源码中的 URDF、网格和 `config/g1.yaml`。默认查找 `SDK_ROOT`、
+`~/k3-sdk-ext/spacemit_robot`、`~/spacemit_robot` 和当前目录。
+如果 SDK 位于其他位置，显式指定路径：
+
+```bash
+ros2 launch visualization display_g1_rgbd_2d.launch.py sdk_root:=/path/to/spacemit_robot
+```
+
+常用参数：
+
+- `show_robot:=false`：仅显示传感器和地图，不加载 SDK 机器人资源。
+- `use_sim_time:=true`：使用仿真或 rosbag 的 `/clock`，需与上游节点保持一致。
+- `rviz_config:=/path/to/config.rviz`：覆盖默认的 `g1_rgbd_2d.rviz`。
+- `joint_states_topic:=joint_states`：实际关节状态话题，默认随命名空间解析。
+- `use_namespace:=true namespace:=g1`：RViz、模型节点及默认显示话题使用 `/g1` 命名空间；上游数据和 TF 也应使用该命名空间。绝对话题参数不受命名空间影响。
 
 ## 常见问题
 
